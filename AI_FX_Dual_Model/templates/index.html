@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 外匯決策輔助系統</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand"><div class="brand-icon">FX</div><div><b>AI 外匯決策輔助系統</b><small>AI FOREIGN EXCHANGE DECISION SUPPORT</small></div></div>
+    <div class="actions">
+      <select id="syncYears"><option value="1">近 1 年</option><option value="3" selected>近 3 年</option><option value="5">近 5 年</option></select>
+      <button class="btn primary" id="syncBtn">同步歷史匯率</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div><div class="eyebrow">PERSONAL FX DECISION PLATFORM</div>
+      <h1>讓換匯決策，<span>不只靠感覺。</span></h1>
+      <p>整合 USD、JPY、EUR 歷史匯率、機器學習模型與換匯策略回測，提供一般個人使用者可理解的決策參考。</p>
+      <div class="tags"><span>USD 美元</span><span>JPY 日圓</span><span>EUR 歐元</span></div>
+    </div>
+    <div class="hero-box"><small>BASE CURRENCY</small><strong>TWD</strong><span>新台幣為換匯基準</span><hr><small>DATA · MODEL · STRATEGY</small></div>
+  </section>
+
+  <div class="status"><i></i><span id="statusText">尚未載入資料，請先同步歷史匯率。</span><small>資料來源：Frankfurter API v2</small></div>
+
+  <section class="section">
+    <div class="heading"><div><div class="eyebrow">MARKET OVERVIEW</div><h2>外匯總覽</h2></div><small>報價方向：1 TWD = x 外幣</small></div>
+    <div id="rateCards" class="rate-grid"><div class="empty">同步資料後，這裡會顯示最新參考匯率。</div></div>
+  </section>
+
+  <section class="grid main-grid">
+    <div class="panel">
+      <div class="heading"><div><div class="eyebrow">HISTORICAL DATA</div><h2>歷史匯率走勢</h2></div>
+        <div class="selects"><select id="chartCurrency"><option value="USD">美元 USD</option><option value="JPY">日圓 JPY</option><option value="EUR">歐元 EUR</option></select>
+        <select id="chartDays"><option value="180">近半年</option><option value="365" selected>近一年</option><option value="1095">近三年</option><option value="1825">近五年</option></select></div>
+      </div>
+      <div class="chart-wrap"><canvas id="historyChart"></canvas></div>
+      <div id="chartFoot" class="footnote">尚無匯率資料。</div>
+      <a id="csvLink" href="/api/export?currency=USD">下載目前幣別 CSV</a>
+    </div>
+    <div class="panel">
+      <div class="heading"><div><div class="eyebrow">MACHINE LEARNING</div><h2>AI 匯率分析</h2></div><span class="pill">研究模型</span></div>
+      <p class="copy">雙模型分析：回歸模型預測未來匯率數值，分類模型估計上升、持平、下降機率，再共同支援策略判斷。</p>
+      <div class="row"><label>分析幣別<select id="modelCurrency"><option value="USD">美元 USD</option><option value="JPY">日圓 JPY</option><option value="EUR">歐元 EUR</option></select></label>
+        <label>預測期間<select id="modelHorizon"><option value="5">未來 5 個交易日</option><option value="20">未來 20 個交易日</option></select></label>
+        <button class="btn dark" id="trainBtn">執行模型分析</button></div>
+      <div id="modelResult" class="placeholder">建議同步近 3～5 年資料，再比較 5／20 個交易日預測。</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="heading"><div><div class="eyebrow">STRATEGY SIMULATOR</div><h2>AI 智慧換匯策略推薦</h2><p class="desc">結合匯率數值預測與方向機率；只有通過驗證的方向訊號才會推薦立即換匯或等待目標匯率。</p></div></div>
+    <div class="grid strategy-grid">
+      <div class="panel">
+        <div class="form-grid">
+          <label>換匯金額（新台幣）<input id="amountTwd" type="number" min="1" step="100" value="30000"></label>
+          <label>目標幣別<select id="strategyCurrency"><option value="USD">美元 USD</option><option value="JPY" selected>日圓 JPY</option><option value="EUR">歐元 EUR</option></select></label>
+          <label>預計使用期限<select id="horizonDays"><option value="5" selected>5 個交易日</option><option value="20">20 個交易日</option></select></label>
+          <label>風險偏好<select id="riskProfile"><option value="conservative">保守型（較高訊號門檻）</option><option value="balanced" selected>中性型</option><option value="aggressive">積極型（較低訊號門檻）</option></select></label>
+          <label>單次換匯手續費（TWD）<input id="feeTwd" type="number" min="0" step="10" value="0"></label>
+          <label>等待策略目標門檻<select id="targetPct"><option value="0.3">比目前參考匯率高 0.3%</option><option value="0.5" selected>比目前參考匯率高 0.5%</option><option value="1">比目前參考匯率高 1.0%</option><option value="1.5">比目前參考匯率高 1.5%</option></select></label>
+        </div>
+        <button class="btn primary full" id="strategyBtn">AI 判斷並比較策略</button>
+        <p class="footnote">AI 先判斷模型訊號是否可靠，再決定推薦策略；風險偏好會調整訊號採信門檻及分批比例。手續費為每次交易費用。</p>
+      </div>
+      <div class="panel" id="strategyResult"><div class="placeholder">填寫條件並執行模擬，即可查看策略比較及個人化建議。</div></div>
+    </div>
+  </section>
+
+  <section class="panel method">
+    <div class="heading"><div><div class="eyebrow">METHODOLOGY & LIMITATIONS</div><h2>資料與模型說明</h2></div></div>
+    <div class="method-grid">
+      <div><b>資料來源</b><p>Frankfurter API v2，每日參考匯率；並非銀行盤中即時報價。</p></div>
+      <div><b>模型方法</b><p>回歸模型：Naive、Ridge、Random Forest、Gradient Boosting；分類模型：Logistic Regression、Random Forest Classifier。採時間序列驗證與預測期間 gap。</p></div>
+      <div><b>匯率方向</b><p>顯示 1 TWD 可兌換多少外幣，數值較高通常代表新台幣換匯較有利。</p></div>
+      <div><b>使用限制</b><p>參考匯率不等於銀行成交價；歷史回測不代表未來績效，也不是換匯保證。</p></div>
+    </div>
+  </section>
+  <footer><span>AI 外匯決策輔助系統 · 專題展示版</span><span>僅供研究、教育與情境模擬，不構成金融建議。</span></footer>
+</div>
+<div class="toast" id="toast"></div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body></html>

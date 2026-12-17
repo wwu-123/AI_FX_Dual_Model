@@ -1,0 +1,25 @@
+Render 公開部署操作步驟
+
+A. 上傳 GitHub
+1. 解壓本 ZIP。
+2. GitHub 建立 Public Repository，名稱建議 AI_FX_Dual_Model。
+3. 將 AI_FX_Dual_Model 資料夾內的所有檔案上傳至 Repository 根目錄（不要把外層包裝資料夾再多套一層）。
+4. 確認 app.py、fx_models.py、strategy_engine.py、requirements.txt、render.yaml、templates/、static/ 都在根目錄。
+
+B. Render 部署
+1. 前往 https://render.com 註冊／登入。
+2. 連結 GitHub 帳號並授權 Render 讀取該 Repository。
+3. 點 New + → Blueprint（或選 Web Service，若 Blueprint 選項未顯示）。
+4. 選擇該 Repository，Render 讀取 render.yaml。
+5. 點 Apply／Deploy，等待 Build 和 Deploy 完成。
+6. 服務成功後，在 Render 頁面找到公開網址，格式為 https://服務名稱.onrender.com。
+7. 開啟網址，先按匯率同步，再測試預測與策略分析。
+
+若採 Web Service 手動設定：
+- Runtime：Python
+- Build Command：pip install -r requirements.txt
+- Start Command：gunicorn app:app --workers 1 --threads 4 --timeout 120
+- Health Check Path：/
+- Python：3.11.9（若平台不支援此版本，可選平台提供的 Python 3.11）
+
+注意：免費服務的 SQLite 檔案可能在重新部署／重啟時消失，線上資料不保證永久保存。長期公開服務建議接 PostgreSQL 或持久化磁碟。

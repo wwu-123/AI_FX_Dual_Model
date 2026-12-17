@@ -1,0 +1,34 @@
+雙模型決策版｜快速安裝
+===========================
+
+建議安裝路徑：C:\FXProjectDual
+
+1. 將下載的 ZIP 解壓縮至 C:\FXProjectDual
+2. 開啟 C:\FXProjectDual\AI_FX_Dual_Model
+3. 確認這個資料夾內直接看得到：
+   app.py
+   requirements.txt
+   fx_models.py
+   strategy_engine.py
+   啟動系統.bat
+   templates
+   static
+4. 雙擊「啟動系統.bat」
+5. 第一次執行會建立 .venv 並安裝套件
+6. 瀏覽器開啟 http://127.0.0.1:5000
+7. 先同步近 3～5 年歷史匯率
+8. 在 AI 匯率分析頁選幣別及 5／20 個交易日
+9. 在 AI 智慧換匯策略推薦頁輸入金額、期限、費用與風險偏好
+
+若使用 CMD 手動啟動：
+cd /d C:\FXProjectDual\AI_FX_Dual_Model
+py -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe app.py
+
+本版本資料庫 fx_advisor.db 會在第一次啟動時自動建立。
+若要保留舊版歷史匯率，請在停止舊版 Flask 後，將舊版 fx_advisor.db
+複製到此專案資料夾（與 app.py 同一層）。
+
+若模型只給出「持平」或策略建議分批換匯，可能代表資料中的方向分類
+模型尚未優於基準，並非安裝錯誤。

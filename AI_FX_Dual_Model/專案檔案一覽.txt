@@ -1,0 +1,10 @@
+app.py：Flask 後端與 API
+fx_models.py：回歸模型、方向分類模型、特徵工程與時間序列驗證
+strategy_engine.py：雙模型策略判斷、三種策略回測與個人化執行安排
+templates/index.html：網頁介面
+static/style.css：網頁樣式
+static/app.js：雙模型結果、機率及策略推薦呈現
+requirements.txt：Python 套件
+啟動系統.bat：Windows 啟動程式
+README_安裝與操作說明.txt：安裝及研究方法說明
+版本更新重點.txt：本版功能更新
